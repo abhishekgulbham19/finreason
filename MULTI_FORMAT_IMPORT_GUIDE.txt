@@ -1,0 +1,337 @@
+================================================================================
+                    MULTI-FORMAT TRANSACTION IMPORT GUIDE
+                          FinReason Smart Importer
+================================================================================
+
+OVERVIEW
+================================================================================
+The new Multi-Format Import system allows you to import transactions from:
+✓ Google Play (app purchases, subscriptions)
+✓ PhonePe (Indian digital payment app)
+✓ PayTM (Indian digital payment app)
+✓ Standard CSV files (any format)
+
+All formats are automatically detected and parsed correctly. After import,
+transactions are immediately available for predictions and anomaly detection.
+
+================================================================================
+HOW TO USE - STEP BY STEP
+================================================================================
+
+STEP 1: NAVIGATE TO IMPORT
+1. Click the "Import" button in the header (top navigation bar)
+2. Or go to: http://localhost:3000/import-transactions
+
+STEP 2: SELECT FORMAT
+Choose one of 4 formats:
+
+a) GOOGLE PLAY (Google Play transaction history)
+   - Used for: App purchases, subscriptions, in-app purchases
+   - Export: Go to play.google.com → My Account → Payments & subscriptions
+   - File Format: CSV with columns: App Name, Date, Amount, Status
+
+b) PHONEPE (PhonePe digital wallet)
+   - Used for: UPI transfers, merchant payments, bill payments
+   - Export: PhonePe app → Profile → Download Transaction History
+   - File Format: CSV with columns: Date, Transaction ID, Merchant, Amount, Status, Type
+
+c) PAYTM (PayTM digital wallet)
+   - Used for: Online payments, recharges, bill payments
+   - Export: PayTM app → My Account → Transaction History → Download
+   - File Format: CSV with columns: Date, Merchant, Amount, Status, Type, Ref ID
+
+d) STANDARD CSV (Your own data)
+   - Used for: Bank statements, custom data, generic formats
+   - File Format: Comma-separated with columns:
+     amount, date, description, category, type (optional)
+   - Example row: 100.50, 2024-12-10, Grocery Store, groceries, EXPENSE
+
+STEP 3: UPLOAD FILE
+1. Click "Upload [FORMAT] File" section
+2. Drag and drop a CSV file, OR click to select from computer
+3. System automatically detects headers and parses data
+4. Wait for processing message to disappear
+
+STEP 4: PREVIEW TRANSACTIONS
+1. Review the list of detected transactions
+2. Each transaction shows:
+   - Date (editable) - When the transaction occurred
+   - Description (editable) - What was purchased
+   - Category (editable) - Spending category
+   - Amount - Transaction amount in rupees/dollars
+   - Type - INCOME or EXPENSE
+
+3. You can:
+   ✓ Uncheck individual transactions to skip them
+   ✓ Edit date, description, or category before import
+   ✓ Select All / Clear All buttons for bulk selection
+   ✓ Go back to upload a different file
+
+STEP 5: REVIEW BEFORE IMPORT
+1. See total amount that will be imported
+2. Review all selected transactions
+3. Confirm everything looks correct
+4. Each transaction shows calculated total at bottom
+
+STEP 6: IMPORT & TRACK
+1. Click "Import All" button
+2. System creates all transactions in background
+3. Account balances are automatically updated
+4. You get success/failure summary
+
+STEP 7: VIEW RESULTS
+✓ Shows how many transactions succeeded
+✓ Shows any failed transactions with reasons
+✓ Provides direct links to:
+   - Dashboard (see new transactions)
+   - Insights (view predictions based on new data)
+   - Import Another File (continue importing)
+
+================================================================================
+SUPPORTED FILE FORMATS IN DETAIL
+================================================================================
+
+1. GOOGLE PLAY FORMAT
+   Required Columns:
+   - App Name (string): Name of the app purchased
+   - Date (date): Purchase date (e.g., Dec 10, 2024)
+   - Amount (number): Purchase price with currency symbol ($99.99)
+   - Status (string): "Charged" for purchases, "Refunded" for refunds
+
+   Example CSV:
+   "Gmail",  "Dec 1, 2024", "$0.00", "Charged"
+   "Netflix", "Dec 5, 2024", "$15.99", "Charged"
+   "Candy Crush", "Dec 10, 2024", "$4.99", "Charged"
+
+   Note: Only "Charged" status is imported (refunds skipped)
+
+2. PHONEPE FORMAT
+   Required Columns:
+   - Date (date): Transaction date (e.g., 2024-12-01)
+   - Transaction ID (string): Unique reference number
+   - Merchant (string): Where you sent money or who sent to you
+   - Amount (number): Transaction amount
+   - Status (string): "Success" for completed transactions
+   - Type (string): "Send", "Receive", "Merchant Payment"
+
+   Example CSV:
+   "2024-12-01", "TXN123456", "Amazon", "500.00", "Success", "Send"
+   "2024-12-02", "TXN123457", "Salary", "50000.00", "Success", "Receive"
+   "2024-12-03", "TXN123458", "Starbucks", "250.50", "Success", "Merchant Payment"
+
+   Note: Categories auto-set to "digital-payment"
+
+3. PAYTM FORMAT
+   Required Columns:
+   - Date (date): Transaction date
+   - Merchant (string): Who you paid or who paid you
+   - Amount (number): Transaction amount
+   - Status (string): "SUCCESS" for completed
+   - Type (string): "Debit" (payment), "Credit" (received)
+   - Ref ID (string): PayTM reference ID
+
+   Example CSV:
+   "2024-12-01", "Hotel XYZ", "5000.00", "SUCCESS", "Debit", "PT123456"
+   "2024-12-02", "Freelance Income", "25000.00", "SUCCESS", "Credit", "PT123457"
+
+4. STANDARD CSV FORMAT
+   Required Columns (minimum):
+   - Amount (number): Transaction amount
+   - Date (date): Transaction date
+   - Description (string): What the transaction is for
+   
+   Optional Columns:
+   - Category (string): Spending category (default: "other-expense")
+   - Type (string): "INCOME" or "EXPENSE" (default: "EXPENSE")
+
+   Example CSV:
+   amount,date,description,category,type
+   500.00,2024-12-01,Grocery Store,groceries,EXPENSE
+   15000.00,2024-12-02,Freelance Income,freelance,INCOME
+   1200.00,2024-12-03,Electric Bill,utilities,EXPENSE
+   250.00,2024-12-04,Coffee,food,EXPENSE
+
+================================================================================
+TRANSACTION MANAGEMENT DURING IMPORT
+================================================================================
+
+EDITABLE FIELDS:
+
+1. Date
+   - Click to open date picker
+   - Change transaction date if needed
+   - Format: YYYY-MM-DD
+   - Defaults to today if blank
+
+2. Description
+   - Click to edit
+   - Max 255 characters
+   - Used for transaction details/search
+   - Example: "Grocery Store - Walmart"
+
+3. Category
+   - Click to edit
+   - Suggested categories:
+     ✓ groceries
+     ✓ food
+     ✓ utilities
+     ✓ transportation
+     ✓ entertainment
+     ✓ shopping
+     ✓ subscription
+     ✓ digital-payment
+     ✓ other-expense
+   - Custom categories allowed
+
+NON-EDITABLE FIELDS:
+
+- Amount: Cannot edit during import (use for validation only)
+- Type: Set once during format detection (INCOME/EXPENSE)
+
+================================================================================
+BEST PRACTICES & TIPS
+================================================================================
+
+1. DATA QUALITY
+   ✓ Review data before importing
+   ✓ Fix obvious errors during preview
+   ✓ Remove duplicate transactions
+   ✓ Check date formats are correct
+   ✓ Verify amounts are reasonable
+
+2. BULK IMPORTS
+   ✓ Start with small batches (50-100 transactions)
+   ✓ Verify import succeeds before bulk importing
+   ✓ You can import multiple times (no duplicates harm)
+   ✓ Use "Import Another File" after first success
+
+3. CATEGORY CONSISTENCY
+   ✓ Use consistent category names across imports
+   ✓ Lowercase categories for better matching
+   ✓ Examples: "groceries", "utilities", "food"
+   ✓ Custom categories work but stick to standard ones for predictions
+
+4. DATE HANDLING
+   ✓ Place recent transactions at top of dashboard
+   ✓ Historical data helps with trend analysis
+   ✓ Future dates are allowed (scheduled expenses)
+   ✓ Invalid dates default to today
+
+5. ERROR RECOVERY
+   ✓ Partial imports are allowed (successful ones save)
+   ✓ Check error reasons in results
+   ✓ Fix issues and re-import easily
+   ✓ No duplicate penalty if you re-import same data
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+ISSUE: "No transactions found in file"
+SOLUTION:
+- Ensure file has headers in first row
+- Check file is actually CSV (not XLSX or PDF)
+- Verify required columns exist
+- Remove any blank rows before headers
+
+ISSUE: "Some transactions failed to import"
+Solution:
+- Check error messages in results
+- Common reasons:
+  ✓ Invalid date format
+  ✓ Missing amount field
+  ✓ Amount is zero or negative
+  ✓ No account selected
+- Fix and re-import those rows
+
+ISSUE: "Transactions are not appearing in dashboard"
+SOLUTION:
+- Refresh page (Ctrl+F5 or Cmd+Shift+R)
+- Check you're viewing correct account/date range
+- Verify import showed "successful" status
+- Check browser console for errors (F12)
+
+ISSUE: "All CSV formats look the same, which to choose?"
+SOLUTION:
+- Choose "STANDARD CSV" if unsure
+- Works with most formats
+- More manual mapping but more flexible
+- If specific app (Google Play, PayTM, PhonePe), use that format
+
+ISSUE: "Can't edit transactions after import"
+SOLUTION:
+- Go to /dashboard to see all transactions
+- Click on transaction to edit individual details
+- Use "Edit" button on transaction rows
+- You can modify date, description, category, amount
+
+================================================================================
+USING IMPORTED DATA FOR PREDICTIONS
+================================================================================
+
+Once transactions are imported:
+
+1. VIEW PREDICTIONS
+   - Go to /insights page (Smart Insights)
+   - See "Next 30 Days Predictions"
+   - Shows forecast based on historical data
+   - Requires minimum 5 transactions per category
+
+2. DETECT ANOMALIES
+   - Same /insights page
+   - "Unusual Transactions" section
+   - Flags spending outliers
+   - Requires minimum 10 total transactions
+
+3. TRACK SPENDING
+   - Go to /budget-plan page
+   - Set monthly budget
+   - Get AI budget recommendations
+   - Track progress vs. goal
+   - View 6-month spending trends
+
+4. SET SPENDING GOALS
+   - Go to /insights page
+   - "Spending Goals" section
+   - Set target amounts per category
+   - Goals persist across sessions
+
+================================================================================
+ACCOUNT & PAYMENT NOTES
+================================================================================
+
+MULTIPLE ACCOUNTS:
+- If you have multiple accounts, select which one during import
+- Each import can go to different account
+- Or set a default account before importing
+
+PAYMENT APPS (PhonePe, PayTM):
+- Transactions marked as EXPENSE if "Send" or "Debit"
+- Transactions marked as INCOME if "Receive" or "Credit"
+- Account balance auto-updated
+- Use to prevent overspending
+
+RECURRING/SUBSCRIPTION DETECTION:
+- Coming in future update
+- Currently all imports are one-time transactions
+- You can manually set isRecurring if needed
+
+================================================================================
+EXPORT & BACKUP
+================================================================================
+
+To keep a backup of imported transactions:
+
+1. From any import preview screen
+2. Click "Export Selected CSV" button
+3. Downloads CSV file with your data
+4. Safely store for your records
+
+To share transactions:
+- Export as CSV
+- Share file with accountant or partner
+- They can import on their account
+
+================================================================================
+END OF IMPORT GUIDE
+================================================================================

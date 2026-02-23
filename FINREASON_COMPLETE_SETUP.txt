@@ -1,0 +1,584 @@
+================================================================================
+                          FINREASON - SMART FINANCE TRACKER
+                    Complete Setup & Feature Documentation
+                              Made by Team_13249
+================================================================================
+
+PROJECT OVERVIEW
+================================================================================
+FinReason is an intelligent personal finance management platform that combines
+modern web technologies with AI-powered insights to help users track spending,
+predict expenses, and achieve financial goals.
+
+KEY TECHNOLOGIES:
+- Frontend: Next.js 15, React 19, Tailwind CSS, shadcn/ui
+- Backend: Node.js, Prisma ORM, PostgreSQL
+- AI/ML: Google Gemini API, Python ML models, Statistical analysis
+- Authentication: Clerk (email/password, Google OAuth)
+- Data Import: CSV parsing with PapaParse
+- OCR: Tesseract.js for receipt scanning (optional)
+
+================================================================================
+QUICK START
+================================================================================
+
+1. PREREQUISITES
+   - Node.js 18+ installed
+   - PostgreSQL database (Supabase recommended)
+   - Google Gemini API key
+   - Clerk authentication keys
+   - Python 3.8+ (for ML features, optional)
+
+2. INSTALLATION
+   a) Clone/extract the project
+   b) Install dependencies:
+      npm install --legacy-peer-deps
+   
+   c) Create .env file with:
+      DATABASE_URL=your_postgresql_connection_string
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_public_key
+      CLERK_SECRET_KEY=your_clerk_secret_key
+      GOOGLE_API_KEY=your_gemini_api_key
+      NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+      NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+   
+   d) Setup database:
+      npx prisma db push
+      npx prisma generate
+   
+   e) Seed with sample data (optional):
+      npm run seed
+   
+   f) Start development server:
+      npm run dev
+   
+   g) Open http://localhost:3000 in your browser
+
+================================================================================
+FEATURES & HOW TO USE
+================================================================================
+
+1. AUTHENTICATION
+   - Sign up with email/password or Google OAuth
+   - Secure sessions managed by Clerk
+   - User profiles with transaction history
+
+   TROUBLESHOOTING:
+   If email/password signup doesn't work:
+   - Check Clerk dashboard for email/password authentication enabled
+   - Verify middleware.js protects auth routes
+   - Clear browser cookies and try again
+
+2. DASHBOARD & ACCOUNT MANAGEMENT
+   Path: /dashboard
+   - View total balance across all accounts
+   - See spending by category with visual charts
+   - Create multiple accounts (checking, savings, etc.)
+   - Set account names and types
+
+3. TRANSACTIONS
+   Path: /account/[id] or /dashboard
+   - Log income and expenses
+   - Categorize transactions (groceries, utilities, etc.)
+   - Add descriptions and receipt URLs
+   - Filter by date range
+   - View recurring transactions
+   - Delete/edit transactions
+
+4. BUDGET MANAGEMENT
+   Path: /budget-plan
+   Features:
+   - Set monthly budget limits
+   - Get AI-powered budget recommendations
+   - See spending trends over 6 months
+   - View category breakdown
+   - Get next-month spending forecast
+   
+   How to Use:
+   a) Click "Set Budget" and enter monthly limit
+   b) AI recommends category budgets based on history
+   c) Dashboard shows progress toward goals
+   d) Forecast helps you plan for next month
+
+5. CSV IMPORT (BULK TRANSACTIONS)
+   Path: /scan (or Click "Upload CSV" in header)
+   Features:
+   - Import multiple transactions at once
+   - Auto-detect column headers
+   - Show preview before importing
+   - Smart column mapping (amount, date, description, category)
+   - Select specific rows to import
+   - Export as CSV for backup
+   
+   CSV Format:
+   amount, date, description, category (optional), accountId (optional), type (optional)
+   100.50, 2024-12-10, Grocery Store, groceries, , EXPENSE
+   
+   How to Use:
+   a) Prepare CSV with required columns: amount, date, description
+   b) Go to /scan page
+   c) Upload file - auto-detects headers
+   d) Review rows and uncheck any to skip
+   e) Click "Add Selected" to import
+   f) Success message shows import count
+
+6. SMART INSIGHTS & AI PREDICTIONS
+   Path: /insights
+   Features:
+   
+   a) Spending Predictions (Next 30 Days)
+      - ML model predicts category spending based on history
+      - Shows confidence scores
+      - Uses time-series analysis and trend detection
+      - Requires at least 5 transactions per category
+   
+   b) Anomaly Detection
+      - Finds unusual transactions (outliers)
+      - Uses statistical Z-score method (threshold: 2.5σ)
+      - Helps catch fraud or unusual spending
+      - Shows reason why flagged as anomaly
+   
+   c) Spending Goals
+      - Set monthly targets per category
+      - Track progress with predictions
+      - Goals stored locally (localStorage)
+      - Remove goals anytime
+   
+   d) Smart Tips
+      - Personalized recommendations
+      - Focus on recurring subscriptions
+      - Advice on goal setting and tracking
+      - Best practices for anomaly review
+
+7. UNIQUE STANDOUT FEATURES
+   
+   ✓ AI Budget Recommendations
+     - Gemini API analyzes spending patterns
+     - Suggests optimal category budgets
+     - Updates based on lookback period
+   
+   ✓ ML-Powered Spending Predictions
+     - Linear regression on transaction history
+     - 30-day forecast by category
+     - Confidence scores for reliability
+   
+   ✓ Anomaly Detection System
+     - Statistical outlier detection
+     - Real-time transaction flagging
+     - Helps identify fraud or unusual patterns
+   
+   ✓ CSV Bulk Import with Smart Mapping
+     - Auto-detect column headers
+     - Fuzzy matching for common synonyms
+     - Preview and selective import
+     - Fast onboarding for new users
+   
+   ✓ Budget Planning Dashboard
+     - 6-month spending trends
+     - Category breakdown cards
+     - Next-month forecast
+     - Visual progress indicators
+   
+   ✓ Multi-Account Support
+     - Manage checking, savings, credit cards
+     - Track balances separately
+     - Reconcile accounts easily
+
+================================================================================
+API ENDPOINTS
+================================================================================
+
+AUTHENTICATION (Clerk managed)
+POST   /api/auth/sign-up             - Register new user
+POST   /api/auth/sign-in             - Login
+POST   /api/auth/sign-out            - Logout
+
+TRANSACTIONS
+GET    /api/transactions              - List all transactions
+POST   /api/transactions              - Create single transaction
+POST   /api/transactions/bulk-create  - Import multiple transactions
+GET    /api/transactions/[id]         - Get transaction details
+PATCH  /api/transactions/[id]         - Update transaction
+DELETE /api/transactions/[id]         - Delete transaction
+
+BUDGETS
+GET    /api/budget-recommendation     - Get AI budget suggestions
+POST   /api/budget-recommendation     - Update budget
+
+ACCOUNTS
+GET    /api/accounts                  - List all accounts
+POST   /api/accounts                  - Create account
+GET    /api/accounts/[id]             - Get account details
+PATCH  /api/accounts/[id]             - Update account
+
+ML FEATURES
+POST   /api/ml/predict-spending       - Get 30-day spending forecast
+POST   /api/ml/detect-anomalies       - Find unusual transactions
+GET    /api/spending-goals             - Fetch goals (client-side storage)
+POST   /api/spending-goals             - Save goals (client-side storage)
+
+================================================================================
+DATABASE SCHEMA
+================================================================================
+
+Users Table
+- id (UUID, primary key)
+- clerkUserId (string, unique)
+- email (string, unique)
+- name (string, optional)
+- imageUrl (string, optional)
+- createdAt, updatedAt
+
+Accounts Table
+- id (UUID, primary key)
+- name (string)
+- type (enum: CURRENT, SAVINGS)
+- balance (decimal)
+- isDefault (boolean)
+- userId (foreign key)
+
+Transactions Table
+- id (UUID, primary key)
+- type (enum: INCOME, EXPENSE)
+- amount (decimal)
+- description (string)
+- date (datetime)
+- category (string)
+- receiptUrl (optional)
+- isRecurring (boolean)
+- status (enum: PENDING, COMPLETED, FAILED)
+- userId (foreign key)
+- accountId (foreign key)
+
+Budgets Table
+- id (UUID, primary key)
+- amount (decimal)
+- userId (foreign key, unique)
+
+================================================================================
+PYTHON ML MODELS (Optional but Recommended)
+================================================================================
+
+File: ml_models/predictor.py
+Requires: numpy, pandas (optional)
+
+Classes Available:
+
+1. SpendingPredictor
+   Method: predict_spending(transactions: List[Dict]) -> Dict
+   
+   Returns:
+   {
+     "predicted_spending": {
+       "groceries": 250.50,
+       "utilities": 120.00,
+       ...
+     },
+     "confidence": {
+       "groceries": 0.85,
+       "utilities": 0.92,
+       ...
+     },
+     "model_version": "1.0"
+   }
+   
+   Usage:
+   - Predicts next 30 days spending by category
+   - Uses weighted averaging + linear trend analysis
+   - Minimum 5 transactions per category required
+   - Higher confidence = more reliable prediction
+
+2. AnomalyDetector
+   Method: detect_anomalies(transactions: List[Dict]) -> Dict
+   
+   Returns:
+   {
+     "anomalies": [
+       {
+         "id": "tx_123",
+         "amount": 1000.00,
+         "category": "dining",
+         "date": "2024-12-10",
+         "reason": "Unusually high spending for this category"
+       }
+     ],
+     "count": 1,
+     "threshold": 2.5
+   }
+   
+   Usage:
+   - Detects statistical outliers (Z-score > 2.5σ)
+   - Returns transaction details and reason
+   - Useful for fraud detection
+   - Minimum 10 transactions required
+
+3. SavingsOptimizer
+   Method: optimize_savings(transactions: List[Dict], budget: float) -> Dict
+   
+   Returns:
+   {
+     "optimizations": [
+       {
+         "category": "dining",
+         "current_spending": 500,
+         "suggested_reduction": 75,
+         "target": 425,
+         "monthly_savings": 75,
+         "annual_savings": 900
+       }
+     ],
+     "total_annual_savings": 900
+   }
+   
+   Usage:
+   - Identifies categories exceeding 25% of budget
+   - Suggests 15% reduction targets
+   - Calculates annual savings potential
+   - Helps with financial planning
+
+================================================================================
+TROUBLESHOOTING & COMMON ISSUES
+================================================================================
+
+Issue: "Sign up/Sign in doesn't work"
+Solution:
+- Check .env has correct Clerk keys
+- Verify Clerk dashboard has email/password enabled
+- Clear browser cache and cookies
+- Check middleware.js exists in root directory
+- Test Google OAuth separately
+
+Issue: "Budget page load fails"
+Solution:
+- Ensure user has at least one transaction
+- Check budget data exists in database
+- Verify Gemini API key is set in .env
+- Check API routes return valid JSON
+
+Issue: "CSV import shows wrong columns"
+Solution:
+- Ensure first row contains headers
+- Use standard names: amount, date, description, category
+- Check for extra spaces in column names
+- Try lowercase headers
+
+Issue: "Predictions show 'Unable to load'"
+Solution:
+- Needs at least 5 transactions per category
+- Check Python environment installed (optional)
+- API endpoint may timeout - add 10+ second wait
+- Check browser console for detailed errors
+
+Issue: "Anomaly detection returns empty"
+Solution:
+- Minimum 10 transactions required
+- Transactions must span reasonable time period
+- Check transaction amounts have variance
+- Z-score threshold (2.5σ) filters outliers
+
+Issue: "Server crashes on startup"
+Solution:
+- Check DATABASE_URL is valid
+- Run: npx prisma db push
+- Run: npm install --legacy-peer-deps
+- Check Node.js version (18+)
+- Check port 3000 isn't already in use
+
+Issue: "Transactions not appearing in dashboard"
+Solution:
+- Verify user is logged in
+- Check transaction date isn't in future
+- Ensure account exists and selected
+- Refresh page or clear cache
+
+================================================================================
+DEPLOYMENT GUIDE
+================================================================================
+
+Recommended Platforms:
+1. Vercel (easiest for Next.js)
+2. Railway
+3. Render
+4. AWS EC2 + RDS
+
+Steps:
+
+1. VERCEL DEPLOYMENT
+   a) Push code to GitHub
+   b) Connect Vercel to GitHub repo
+   c) Set environment variables in Vercel dashboard
+   d) Vercel auto-deploys on push
+   e) Enable Prisma client generation in build
+
+2. DATABASE MIGRATION
+   a) Use Supabase PostgreSQL (easy setup)
+   b) Or AWS RDS PostgreSQL
+   c) Update DATABASE_URL
+   d) Run: npx prisma migrate deploy
+
+3. ENVIRONMENT VARIABLES
+   Set in deployment platform:
+   - DATABASE_URL
+   - NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+   - CLERK_SECRET_KEY
+   - GOOGLE_API_KEY
+   - NODE_ENV=production
+
+4. TESTING BEFORE DEPLOY
+   a) Build locally: npm run build
+   b) Start production: npm run start
+   c) Test all features work
+   d) Check console for errors
+   e) Verify API endpoints respond
+
+================================================================================
+DEVELOPMENT & CUSTOMIZATION
+================================================================================
+
+Project Structure:
+app/
+  ├── (auth)/               - Authentication pages
+  ├── (main)/               - Main app pages
+  │   ├── dashboard/        - Dashboard page
+  │   ├── account/          - Account detail page
+  │   ├── transaction/      - Transaction create page
+  │   ├── budget-plan/      - Budget planning page
+  │   └── insights/         - AI insights page
+  ├── api/                  - API routes
+  │   ├── budget-recommendation/
+  │   ├── ml/              - ML API endpoints
+  │   └── transactions/     - Transaction endpoints
+  └── scan/                 - CSV import page
+
+components/
+  └── ui/                   - shadcn/ui components
+
+lib/
+  ├── prisma.js           - Prisma client
+  ├── checkUser.js         - Auth validation
+  └── utils.js             - Helper functions
+
+actions/
+  └── budget.js            - Server actions for async ops
+
+ml_models/
+  └── predictor.py         - Python ML models
+
+Adding Features:
+1. Create new API route in app/api/
+2. Add Prisma model if needed
+3. Create UI component in components/
+4. Add link in header.jsx
+5. Test authentication and error handling
+
+Code Style:
+- Use React hooks (functional components)
+- Server components for data fetching
+- Client components for interactivity
+- Error boundaries for crash prevention
+- Toast notifications for user feedback
+
+================================================================================
+PERFORMANCE OPTIMIZATION
+================================================================================
+
+Current Optimizations:
+✓ Next.js image optimization
+✓ Code splitting (dynamic imports)
+✓ Caching with Prisma
+✓ Client-side state management
+✓ Lazy loading for charts/tables
+
+Recommended Improvements:
+1. Add Redis caching for predictions
+2. Implement SWR for data fetching
+3. Optimize database queries with indexes
+4. Use compression middleware
+5. Implement pagination for large datasets
+6. Add server-side rendering cache
+
+================================================================================
+SUPPORT & MAINTENANCE
+================================================================================
+
+Regular Maintenance:
+1. Monitor API logs for errors
+2. Check database backup status
+3. Update dependencies monthly
+4. Review spending patterns for bugs
+5. Test new features before production
+
+Getting Help:
+1. Check troubleshooting section above
+2. Review error logs in browser console
+3. Check NextJS documentation
+4. Review Clerk auth docs
+5. Check Prisma ORM docs
+
+Reporting Bugs:
+1. Document steps to reproduce
+2. Screenshot of error
+3. Browser console errors
+4. Server logs if available
+5. Database state details
+
+================================================================================
+LICENSE & ATTRIBUTION
+================================================================================
+
+Project: FinReason
+Made by: Team_13249
+Built with: Next.js, React, Prisma, Google Gemini API, Clerk
+
+Technologies:
+- Next.js (Vercel) - MIT License
+- React (Meta) - MIT License
+- Tailwind CSS - MIT License
+- shadcn/ui - MIT License
+- Prisma - Apache 2.0
+- Clerk - commercial use license
+- Google Gemini API - commercial API
+
+================================================================================
+VERSION HISTORY
+================================================================================
+
+v1.0.0 (Current)
+✓ User authentication with Clerk
+✓ Transaction management
+✓ Account management
+✓ Budget planning with AI recommendations
+✓ CSV bulk import
+✓ Spending predictions (ML)
+✓ Anomaly detection (ML)
+✓ Spending goals with localStorage
+✓ 6-month spending trends
+✓ Category-based analytics
+
+Planned Features:
+- Recurring transaction automation
+- Export to PDF/Excel
+- Mobile app version
+- Advanced forecasting models
+- Subscription detection
+- Investment tracking
+- Tax report generation
+
+================================================================================
+CONTACT & FEEDBACK
+================================================================================
+
+Project Repository: [GitHub URL if public]
+Support Email: [team email if applicable]
+Issues Tracker: [Link if public]
+
+For feature requests or bugs:
+1. Check existing issues first
+2. Provide detailed description
+3. Include steps to reproduce
+4. Share relevant screenshots
+5. Submit via issues tracker or email
+
+================================================================================
+                            END OF DOCUMENTATION
+================================================================================

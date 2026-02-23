@@ -1,0 +1,179 @@
+PROJECT: AI-Powered Financial Management System (Next.js + Prisma)
+
+GOAL: Build a complete autonomous financial management platform with:
+- User authentication (Clerk OAuth)
+- Transaction tracking with receipt scanning
+- Budget management
+- Account management
+- AI-powered insights (Python backend later)
+
+TECH STACK:
+- Frontend: Next.js 15.0.5, React 19, TypeScript (via Prisma/Zod)
+- Database: PostgreSQL (Supabase) + Prisma ORM 6.0.1
+- UI: Tailwind CSS + Radix UI components
+- Forms: React Hook Form + Zod validation
+- Notifications: Sonner toasts
+- Charts: Recharts
+- Authentication: Clerk OAuth 2.0
+- Job Scheduling: Inngest
+- Rate Limiting: ArcJet
+- OCR: Tesseract.js (newly implemented)
+- Image Processing: Sharp
+
+PROJECT STRUCTURE:
+```
+actions/               - Server actions (auth, transactions, budgets, accounts)
+app/                  - Next.js routes
+  (auth)/            - Sign-in/sign-up pages
+  (main)/            - Main app pages (dashboard, transactions, accounts)
+  api/               - API routes (seed, inngest)
+  lib/               - Schema, auth utilities
+components/          - UI components
+lib/                 - Utilities (Prisma, ArcJet, Inngest, checkUser)
+prisma/              - Database schema + migrations
+```
+
+CURRENT STATUS:
+
+✅ COMPLETED:
+- User authentication with Clerk (sign-up, sign-in, logout)
+- Database schema & migrations (users, accounts, transactions, budgets)
+- Dashboard page with account cards, budget progress, transaction overview
+- Transaction creation/editing with form
+- Receipt scanner UI component
+- Receipt OCR scanning using Tesseract.js (JUST IMPLEMENTED)
+- Budget management pages
+- Account management pages
+- User verification utility (lib/checkUser.js)
+- All Next.js async/await fixes
+- Logging infrastructure for debugging
+
+🟡 IN PROGRESS / NEEDS TESTING:
+- Tesseract OCR receipt scanning (just rewritten from OpenAI)
+  - File: actions/transaction.js - scanReceipt() function
+  - Uses Tesseract.js to extract text from receipt images
+  - Regex patterns to detect prices, dates, merchant names
+  - Auto-categorizes based on merchant
+  - Returns: {amount, date, description, merchantName, category}
+
+❌ NOT STARTED / BLOCKED:
+- Full end-to-end testing of receipt scanner
+- Python backend for AI insights
+- Email notifications
+- Recurring transactions (schema ready, UI pending)
+- Mobile responsiveness optimization
+- Production deployment
+
+HOW TO RUN:
+
+1. Setup environment:
+   - Node.js 18+ installed
+   - .env file configured with:
+     * DATABASE_URL (PostgreSQL connection string)
+     * NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+     * CLERK_SECRET_KEY
+     * ARCJET_KEY
+     * INNGEST_EVENT_KEY
+     * INNGEST_SIGNING_KEY
+
+2. Install dependencies:
+   npm install
+   npm install tesseract.js sharp --legacy-peer-deps
+
+3. Setup database:
+   npx prisma migrate deploy
+   npx prisma db seed  (optional: populate with test data)
+
+4. Run dev server:
+   npm run dev
+   Navigate to http://localhost:3000
+
+5. Test flow:
+   - Sign up with email (Clerk handles auth)
+   - Create account in dashboard
+   - Navigate to Transactions → Create
+   - Upload a receipt image
+   - Verify amount, date, merchant extracted correctly
+   - Submit transaction
+
+IMMEDIATE TASKS TO VERIFY:
+
+1. TEST RECEIPT SCANNER:
+   - File: app/(main)/transaction/create/page.jsx
+   - Upload sample receipt image (JPG/PNG)
+   - Check browser console for Tesseract logs showing:
+     * "Extracted text" length
+     * Prices found
+     * Amount extracted
+   - Verify form fields auto-populate
+   - Check database that transaction saved with correct amount
+
+2. CHECK FOR ERRORS:
+   - File: actions/transaction.js - scanReceipt() function
+   - Look for any missing imports or syntax errors
+   - Verify Tesseract.js loaded correctly
+   - Test with different receipt formats (hotel, restaurant, store)
+
+3. POTENTIAL ISSUES TO DEBUG:
+   Issue: "scanReceipt is not defined"
+   → Fix: Verify Tesseract import at top of transaction.js
+
+   Issue: "Tesseract is not defined"
+   → Fix: Ensure `import Tesseract from "tesseract.js"` is in transaction.js
+
+   Issue: Amount still showing 0
+   → Fix: Check regex patterns in parseReceiptText() function
+   → Add console.log to verify OCR text extraction working
+   → Test with clearer receipt images
+
+   Issue: "User not found" on transaction creation
+   → Fix: Ensure checkUser() is called at start of createTransaction function
+
+   Issue: Form fields not updating after scan
+   → Fix: Verify handleScanComplete() in transaction-form.jsx is receiving data
+
+KEY FILES TO CHECK/MODIFY:
+
+1. actions/transaction.js
+   - scanReceipt(): Uses Tesseract OCR, regex parsing
+   - createTransaction(): Needs user verification
+   - All functions should start with: const user = await checkUser();
+
+2. app/(main)/transaction/create/page.jsx
+   - Receives searchParams (already fixed for Next.js 15)
+   - Passes receipts scanner callback to transaction form
+
+3. app/(main)/transaction/_components/recipt-scanner.jsx
+   - File upload component
+   - Calls scanReceipt action
+   - Passes data via onScanComplete callback
+
+4. app/(main)/transaction/_components/transaction-form.jsx
+   - Main form component
+   - handleScanComplete() receives and populates scanned data
+   - Uses React Hook Form setValue() to update fields
+
+5. lib/checkUser.js
+   - Verifies user exists in database
+   - Creates user if missing
+   - Called by all action files
+
+RECENT CHANGES:
+- Removed OpenAI integration (was hitting API limits, quota issues)
+- Added Tesseract.js OCR for free unlimited receipt scanning
+- Changed scanReceipt() to use local OCR instead of cloud AI
+- Installed packages: tesseract.js, sharp
+
+NEXT PRIORITIES:
+1. Test receipt scanner with sample images
+2. Debug any Tesseract errors
+3. Verify amount extraction accuracy
+4. Test end-to-end flow (upload → extract → save → view)
+5. Fix any remaining data flow issues
+6. Then move to Python backend and AI insights
+
+NOTES:
+- Free Tesseract.js approach eliminates API costs and quotas
+- No API keys needed - runs locally in browser/server
+- Can process unlimited receipts without rate limiting
+- Clean up any commented-out OpenAI code if needed

@@ -1,0 +1,443 @@
+================================================================================
+                        FINREASON QUICK REFERENCE
+                         Feature Cheat Sheet v1.1
+================================================================================
+
+🏠 HOME PAGE
+URL: http://localhost:3000 (/)
+Access: Public (no login required)
+Use: View marketing/landing page, sign in/up links
+
+👤 AUTHENTICATION
+Sign In: /sign-in (email & password OR Google)
+Sign Up: /sign-up (create new account)
+Logout: Click UserButton in top-right
+Status: Clerk handles sessions
+
+💰 DASHBOARD
+URL: /dashboard
+Access: Signed-in users only
+Features:
+  • Total balance across all accounts
+  • Monthly spending by category (charts)
+  • Recent transactions list
+  • Quick action buttons
+
+📊 BUDGET PLANNING
+URL: /budget-plan
+Access: Signed-in users only
+Features:
+  • Set monthly budget limit
+  • AI budget recommendations (Gemini)
+  • 6-month spending trends
+  • Category breakdown
+  • Next month forecast
+  • Progress indicators
+
+💡 SMART INSIGHTS
+URL: /insights
+Access: Signed-in users only
+Features:
+  • 30-day spending predictions
+  • Anomaly detection (fraud alerts)
+  • Spending goals (set & track)
+  • AI recommendations
+  • Confidence scores
+
+📤 IMPORT TRANSACTIONS
+URL: /import-transactions (NEW!)
+Access: Signed-in users only
+Formats: Google Play, PhonePe, PayTM, CSV
+Workflow:
+  1. Select format
+  2. Upload file
+  3. Preview & edit
+  4. Confirm before import
+  5. View results
+
+🧾 CSV IMPORT (Legacy)
+URL: /scan
+Access: Signed-in users only
+Use: Upload CSV files for bulk import
+Note: /import-transactions is recommended instead
+
+➕ ADD TRANSACTION
+URL: /transaction/create
+Access: Signed-in users only
+Use: Manually add single transactions
+Fields: Amount, Date, Description, Category, Account, Type
+
+👈 MANAGE ACCOUNTS
+URL: /(main)/account/[id]
+Access: Signed-in users only
+View: Transactions for specific account
+Features: Edit, delete, filter transactions
+
+🔧 SETTINGS
+Status: Coming soon
+Will allow: Profile, preferences, budget limits
+
+================================================================================
+KEYBOARD SHORTCUTS
+================================================================================
+
+Global:
+  Ctrl+K or Cmd+K: Open command palette (if enabled)
+  Ctrl+/ : Toggle keyboard shortcuts
+
+Navigation:
+  G then D: Go to Dashboard (if shortcut enabled)
+  G then B: Go to Budget
+  G then I: Go to Insights
+  G then I: Go to Import
+
+Focus:
+  Tab: Next element
+  Shift+Tab: Previous element
+  Enter: Click focused button
+
+================================================================================
+COMMON TASKS
+================================================================================
+
+TASK 1: Add Single Transaction
+1. Click "Add Transaction" in header
+2. Fill in amount, date, description
+3. Select category and account
+4. Click "Create"
+5. View in dashboard
+
+TASK 2: Import Google Play Purchases
+1. Export from play.google.com → Payments
+2. Go to /import-transactions
+3. Select "Google Play" format
+4. Upload CSV file
+5. Review and click Import
+
+TASK 3: Import PhonePe/PayTM Transactions
+1. Export from app (Settings → Transaction history → Download)
+2. Go to /import-transactions
+3. Select format (PhonePe or PayTM)
+4. Upload CSV file
+5. Review and click Import
+
+TASK 4: Check Spending Predictions
+1. Ensure you imported transactions
+2. Go to /insights
+3. View "Next 30 Days Predictions"
+4. Each category shows forecasted amount
+
+TASK 5: Detect Unusual Spending
+1. Go to /insights
+2. Check "Unusual Transactions" section
+3. Review flagged items
+4. If legitimate, note for future reference
+
+TASK 6: Set Monthly Budget
+1. Go to /budget-plan
+2. Enter monthly budget amount
+3. Click "Get Recommendations"
+4. AI suggests category splits
+5. View forecast and progress
+
+TASK 7: Track Spending Goals
+1. Go to /insights
+2. Scroll to "Spending Goals"
+3. Enter category and target amount
+4. Click "Add Goal"
+5. Track progress over time
+
+TASK 8: View Account Details
+1. Go to /dashboard
+2. Click on an account card
+3. View all transactions
+4. Edit or delete as needed
+
+================================================================================
+API REFERENCE FOR DEVELOPERS
+================================================================================
+
+AUTHENTICATION
+POST   /api/auth/sign-in
+POST   /api/auth/sign-up
+POST   /api/auth/sign-out
+GET    /api/user (current user)
+
+TRANSACTIONS
+GET    /api/transactions
+POST   /api/transactions
+GET    /api/transactions/[id]
+PATCH  /api/transactions/[id]
+DELETE /api/transactions/[id]
+POST   /api/transactions/bulk-create (CSV import)
+
+ACCOUNTS
+GET    /api/accounts
+POST   /api/accounts
+GET    /api/accounts/[id]
+PATCH  /api/accounts/[id]
+DELETE /api/accounts/[id]
+
+BUDGETS
+GET    /api/budget-recommendation
+POST   /api/budget-recommendation
+GET    /api/budget/status
+
+ML & PREDICTIONS
+POST   /api/ml/predict-spending
+POST   /api/ml/detect-anomalies
+GET    /api/spending-goals
+POST   /api/spending-goals
+
+================================================================================
+SUPPORTED CATEGORIES
+================================================================================
+
+Standard Categories:
+  - groceries
+  - food
+  - utilities
+  - transportation
+  - entertainment
+  - shopping
+  - subscription
+  - digital-payment
+  - other-expense
+  - clothing
+  - health
+  - education
+  - rent
+  - insurance
+  - misc
+
+Custom Categories:
+  Can add any custom name (stored as-is)
+  Recommendation: Use lowercase, no special chars
+
+================================================================================
+ERROR CODES & SOLUTIONS
+================================================================================
+
+400 Bad Request
+  Cause: Invalid input data
+  Solution: Check required fields, format
+
+401 Unauthorized
+  Cause: Not logged in or expired session
+  Solution: Sign in again
+
+404 Not Found
+  Cause: Resource doesn't exist
+  Solution: Check URL, ID, or delete if removed
+
+422 Unprocessable Entity
+  Cause: Validation failed
+  Solution: Check data types, formats
+
+500 Internal Server Error
+  Cause: Server issue
+  Solution: Refresh, wait, or contact support
+
+IMPORT ERRORS:
+  "No transactions found": Check file format, headers
+  "Missing account": Create account first
+  "Invalid date": Use YYYY-MM-DD format
+  "Invalid amount": Must be positive number
+
+================================================================================
+DATA LIMITS
+================================================================================
+
+Transaction Amount:
+  Min: $0.01
+  Max: $999,999.99
+  Decimal: 2 places
+
+String Lengths:
+  Description: 255 characters max
+  Category: 50 characters max
+  Account name: 100 characters max
+
+File Upload:
+  Max size: Depends on server config
+  Recommended: <50MB per file
+  Formats: CSV, XLSX (converted to CSV)
+
+Import Batch:
+  Recommended: 100-1000 items per import
+  Can handle: 5,000+ if server allows
+  Best practice: Import 500 at a time
+
+Date Range:
+  Earliest: Any past date (for history)
+  Latest: Today or future (for forecasts)
+  Default: Today if blank
+
+================================================================================
+BROWSER COMPATIBILITY
+================================================================================
+
+Tested & Supported:
+✓ Chrome/Edge 90+
+✓ Firefox 88+
+✓ Safari 14+
+✓ Opera 76+
+
+Features:
+✓ All modern JS (ES6+)
+✓ LocalStorage for goals
+✓ File upload/download
+✓ Responsive design
+
+Not Supported:
+✗ Internet Explorer
+✗ Very old browsers (<5 years)
+✗ Some mobile browsers (use web version)
+
+================================================================================
+DATA PRIVACY & SECURITY
+================================================================================
+
+What We Store:
+✓ Transactions (encrypted in DB)
+✓ Account info (encrypted)
+✓ Budget settings
+✓ Spending goals (client-side localStorage)
+
+What We Don't Store:
+✗ Credit card numbers
+✗ Bank passwords
+✗ UPI/PayTM PINs
+✗ Sensitive personal data
+
+Security:
+✓ Clerk handles authentication
+✓ All API calls require auth token
+✓ HTTPS/TLS encryption
+✓ Prisma prevents SQL injection
+✓ Input validation on all fields
+
+================================================================================
+PERFORMANCE TIPS
+================================================================================
+
+For Faster Importing:
+- Import 100-500 items at a time
+- Weekdays are less loaded than weekends
+- Night time usually faster
+- Avoid peak hours (12-2 PM, 6-9 PM)
+
+For Better Predictions:
+- Import at least 100 transactions
+- Spread over several months (historical data)
+- More data = better predictions
+- Wait 24 hours after import for ML to analyze
+
+For Dashboard Speed:
+- Keep accounts <50 MB
+- Archive old transactions if possible
+- Use filters/date ranges
+- Clear browser cache (Ctrl+Shift+Del)
+
+================================================================================
+TROUBLESHOOTING QUICK FIXES
+================================================================================
+
+page Won't Load
+→ Refresh (Ctrl+R or Cmd+R)
+→ Hard refresh (Ctrl+Shift+R)
+→ Clear cache
+→ Try incognito/private mode
+
+Import Fails
+→ Check file format (CSV only)
+→ Verify column headers
+→ Ensure amounts are numbers
+→ Check dates are valid
+→ Try smaller batch (50 items)
+
+Predictions Don't Show
+→ Need 5+ transactions per category
+→ Wait 24 hours after import
+→ Refresh /insights page
+→ Check API errors (F12 console)
+
+Goals Won't Save
+→ Browser localStorage enabled?
+→ Not in private/incognito mode?
+→ Try different browser
+→ Clear browser data & try again
+
+Balance Incorrect
+→ Refresh dashboard
+→ Check all accounts for totals
+→ Verify recent transactions
+→ Check import results
+
+Budget Recommendation Blank
+→ Set budget limit first
+→ Need transaction history
+→ Check Gemini API key set
+→ Wait 5 seconds, refresh
+
+================================================================================
+DEPLOYMENT CHECKLIST
+================================================================================
+
+Before Going Live:
+☐ Test all features in staging
+☐ Verify API endpoints working
+☐ Check database backups configured
+☐ Set up error monitoring
+☐ Test payment processing (if applicable)
+☐ Verify HTTPS certificate
+☐ Set rate limiting on APIs
+☐ Configure CORS properly
+☐ Enable logging
+☐ Test recovery procedures
+
+Environment Setup:
+☐ Production .env file
+☐ Database migration run
+☐ Prisma client generated
+☐ Node dependencies installed
+☐ Build tested locally
+☐ Health check endpoint verified
+
+Monitoring:
+☐ Error tracking (Sentry)
+☐ Performance monitoring
+☐ Log aggregation
+☐ Uptime monitoring
+☐ Alert configuration
+
+================================================================================
+SUPPORT & RESOURCES
+================================================================================
+
+Documentation:
+- FINREASON_COMPLETE_SETUP.txt - Full setup
+- MULTI_FORMAT_IMPORT_GUIDE.txt - Import guide
+- PROJECT_COMPLETE_REPORT.txt - Full report
+
+Code References:
+- /app/api/ - API routes (start here for APIs)
+- /app/(main)/ - Main app pages
+- /components/ui/ - UI components
+- /actions/ - Server actions
+- /lib/ - Utilities & helpers
+
+External Docs:
+- Next.js: https://nextjs.org/docs
+- Prisma: https://www.prisma.io/docs
+- Clerk: https://clerk.com/docs
+- Google Gemini: https://ai.google.dev
+
+Community:
+- GitHub Discussions (if published)
+- Stack Overflow [finreason] tag
+- Email support: [contact info if available]
+
+================================================================================
+                        END OF QUICK REFERENCE
+================================================================================
